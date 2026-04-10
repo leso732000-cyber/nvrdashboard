@@ -770,7 +770,19 @@
         // ==========================================
         function showEventVideoModal(ev) {
             if(!ev) return;
-            const rawCh = ev.devices && ev.devices.length > 0 ? parseInt(ev.devices[0]) : 0;
+            
+            // 채널 매칭 로직 강화 (AI 이벤트 등에서 devices가 아닌 channel, ch 등으로 넘어오는 경우 대응)
+            let rawCh = 0;
+            if (ev.devices && ev.devices.length > 0) {
+                rawCh = parseInt(ev.devices[0]);
+            } else if (ev.channel !== undefined) {
+                rawCh = parseInt(ev.channel);
+            } else if (ev.ch !== undefined) {
+                rawCh = parseInt(ev.ch);
+            } else if (ev.device !== undefined) {
+                rawCh = parseInt(ev.device);
+            }
+            
             const displayCh = rawCh; 
 
             const mediaContainer = document.getElementById('snapshot-container');
@@ -1368,7 +1380,7 @@
                 const typeVal = document.getElementById('event-page-filter').value; 
                 const since = document.getElementById('filter-since').value; 
                 const until = document.getElementById('filter-until').value; 
-                const params = new URLSearchParams({ ...auth, limit: 200 }); 
+                const params = new URLSearchParams({ ...auth, limit: 2000 }); // 검색 갯수 상향 
                 
                 if (typeVal !== "") params.append('types', typeVal); 
                 if (since) params.append('since', since); 
